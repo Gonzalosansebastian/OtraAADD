@@ -5,6 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import java.io.BufferedInputStream;
+import java.io.FileInputStream;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import java.io.File;
@@ -21,13 +24,17 @@ public class AadApplication implements CommandLineRunner {
     @Override
     public void run(String... args) throws IOException {
 
-        Path ruta = Paths.get("alumnos.txt");
-// Escribir en el fichero
-        Files.writeString(ruta, "ID,Nombre\n1,Ana\n2,Juan", StandardCharsets.UTF_8);
-// Leer del fichero
-        String contenido = Files.readString(ruta, StandardCharsets.UTF_8);
-        log.info("Contenido del fichero:");
-        log.info(contenido);
-
+        try (BufferedInputStream bis = new BufferedInputStream(
+                new FileInputStream("C:\\Users\\Gonzalo\\Documents\\Workspace\\src\\main\\resources\\imagen.jpg"))) {
+            byte[] buffer = new byte[1024];
+            int bytesLeidos;
+            int total = 0;
+            while ((bytesLeidos = bis.read(buffer)) != -1) {
+                total += bytesLeidos;
+            }
+            System.out.println("Imagen leída con éxito. Total bytes: " + total);
+        } catch (IOException e) {
+            System.out.println("Error al leer el fichero: " + e.getMessage());
+        }
     }
 }
