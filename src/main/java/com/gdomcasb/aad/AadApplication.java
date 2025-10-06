@@ -24,25 +24,29 @@ public class AadApplication implements CommandLineRunner {
 
         try {
             BufferedImage img = ImageIO.read(new File("imagen.jpg"));
-// Escalar la imagen para que quepa en consola
-            int newWidth = 100; // ancho en caracteres
+// Escalar para que quepa en consola
+            int newWidth = 80; // caracteres de ancho
             int newHeight = (img.getHeight() * newWidth) / img.getWidth();
             BufferedImage scaled = new BufferedImage(newWidth, newHeight,
                     BufferedImage.TYPE_INT_RGB);
-            scaled.getGraphics().drawImage(img, 0, 0, newWidth, newHeight, null);
-// Gradiente de caracteres de más oscuro a más claro
-            String gradient = "@#8&xo;:,. ";
-            for (int y = 0; y < newHeight; y += 2) { // saltamos filas para corregir proporción
+            scaled.getGraphics().drawImage(img, 0, 0, newWidth, newHeight,
+                    null);
+            for (int y = 0; y < newHeight; y += 2) { // corregir proporción
                 for (int x = 0; x < newWidth; x++) {
                     Color c = new Color(scaled.getRGB(x, y));
-                    int gris = (c.getRed() + c.getGreen() + c.getBlue()) / 3;
-                    int index = (gris * (gradient.length() - 1)) / 255;
-                    System.out.print(gradient.charAt(index));
+                    int r = c.getRed();
+                    int g = c.getGreen();
+                    int b = c.getBlue();
+// ANSI escape code para color 24 bits
+                    System.out.print("\u001B[38;2;" + r + ";" + g + ";" + b +
+                            "m█");
                 }
-                System.out.println();
+                System.out.println("\u001B[0m"); // reset color al final de
+                //cada línea
             }
         } catch (IOException e) {
-            System.out.println("Error al cargar la imagen: " + e.getMessage());
+            System.out.println("Error al cargar la imagen: " +
+                    e.getMessage());
         }
     }
 }
