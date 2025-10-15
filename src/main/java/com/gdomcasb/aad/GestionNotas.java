@@ -89,7 +89,7 @@ public class GestionNotas {
             Alumno a = Alumno.leer(raf);
             log.info("Alumno actual: " + a);
 
-            log.info("Nueva nota: ");
+            System.out.print("Nueva nota: ");
             double nuevaNota = Double.parseDouble(sc.nextLine());
             a.setNota(nuevaNota);
 
