@@ -93,7 +93,7 @@ public class GestionNotas {
             double nuevaNota = Double.parseDouble(sc.nextLine());
             a.setNota(nuevaNota);
 
-            // Mover el puntero al inicio del registro
+            // Mover el puntero al inicio del registro seleccionado por el usuario
             raf.seek(posicion);
             a.escribir(raf); // reescribe el registro con la nueva nota
 
