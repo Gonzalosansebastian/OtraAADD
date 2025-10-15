@@ -27,7 +27,7 @@ public class Alumno {
     public void escribir(RandomAccessFile raf) throws IOException {
         raf.writeInt(id);
 
-        // Escribir nombre con longitud fija (rellenando espacios si hace falta)
+        // Escribir nombre con longitud fija (rellenando espacios si hace falta con \0)
         StringBuilder sb = new StringBuilder(nombre);
         sb.setLength(NOMBRE_LONGITUD);
         raf.writeChars(sb.toString());

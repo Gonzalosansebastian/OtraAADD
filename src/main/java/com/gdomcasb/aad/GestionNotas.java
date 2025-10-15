@@ -1,29 +1,34 @@
 package com.gdomcasb.aad;
 
+import lombok.extern.slf4j.Slf4j;
+
+
 import java.io.*;
 import java.util.Scanner;
 
+@Slf4j
+
 public class GestionNotas {
-    private static final String FICHERO = "alumnos.txt";
+    private static final String FICHERO = "alumnos.dat";
     private static Scanner sc = new Scanner(System.in);
 
-    public static void main(String[] args) {
+    public void ejecutar() {
         int opcion;
         do {
-            System.out.println("\n--- GESTIÓN DE NOTAS ---");
-            System.out.println("1. Insertar alumno");
-            System.out.println("2. Consultar alumno por posición");
-            System.out.println("3. Modificar nota");
-            System.out.println("4. Salir");
-            System.out.print("Elige una opción: ");
+            log.info("\n--- GESTIÓN DE NOTAS ---");
+            log.info("1. Insertar alumno");
+            log.info("2. Consultar alumno por posición");
+            log.info("3. Modificar nota");
+            log.info("4. Salir");
+            log.info("Elige una opción: ");
             opcion = Integer.parseInt(sc.nextLine());
 
             switch (opcion) {
                 case 1 -> insertarAlumno();
                 case 2 -> consultarAlumno();
                 case 3 -> modificarNota();
-                case 4 -> System.out.println("Saliendo...");
-                default -> System.out.println("Opción no válida");
+                case 4 -> log.info("Saliendo...");
+                default -> log.info("Opción no válida");
             }
         } while (opcion != 4);
     }
@@ -37,13 +42,13 @@ public class GestionNotas {
             System.out.print("Nota: ");
             double nota = Double.parseDouble(sc.nextLine());
 
-            // Mover al final
+            // Mover al final (secuencial)
             raf.seek(raf.length());
 
             Alumno a = new Alumno(id, nombre, nota);
             a.escribir(raf);
 
-            System.out.println("Alumno añadido correctamente.");
+            log.info("Alumno añadido correctamente.");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -56,13 +61,13 @@ public class GestionNotas {
 
             long posicion = pos * Alumno.REGISTRO_TAM; // calcula el byte donde empieza el registro
             if (posicion >= raf.length()) {
-                System.out.println("No existe ese registro.");
+                log.warn("No existe ese registro.");
                 return;
             }
 
             raf.seek(posicion); // Mover el puntero al inicio del registro
             Alumno a = Alumno.leer(raf);
-            System.out.println(a);
+            log.info(a.toString());
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -76,15 +81,15 @@ public class GestionNotas {
 
             long posicion = pos * Alumno.REGISTRO_TAM; // calcula el byte donde empieza el registro
             if (posicion >= raf.length()) {
-                System.out.println("No existe ese registro.");
+               log.warn("No existe ese registro.");
                 return;
             }
 
             raf.seek(posicion);
             Alumno a = Alumno.leer(raf);
-            System.out.println("Alumno actual: " + a);
+            log.info("Alumno actual: " + a);
 
-            System.out.print("Nueva nota: ");
+            log.info("Nueva nota: ");
             double nuevaNota = Double.parseDouble(sc.nextLine());
             a.setNota(nuevaNota);
 
@@ -92,7 +97,7 @@ public class GestionNotas {
             raf.seek(posicion);
             a.escribir(raf); // reescribe el registro con la nueva nota
 
-            System.out.println("Nota modificada correctamente.");
+            log.info("Nota modificada correctamente.");
         } catch (IOException e) {
             e.printStackTrace();
         }
