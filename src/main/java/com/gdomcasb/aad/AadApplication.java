@@ -14,7 +14,7 @@ public class AadApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        GestionNotas app = new GestionNotas();
+        ConversorFormatos app = new ConversorFormatos();
         app.ejecutar();
     }
 
