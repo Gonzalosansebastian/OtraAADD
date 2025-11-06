@@ -2,24 +2,20 @@ package com.gdomcasb.aad.model;
 
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
-
-import java.util.List;
 
 
 @Data
 @ToString
+@NoArgsConstructor
+
 public class Student extends Person {
 
-    private String curso;
-    private List<Module> modules;
 
-    public Student(String dni, String surname, String name) {
-        super(dni, surname, name);
+    public Student(int dni, String name, String email) {
+        super(dni, name, email);
     }
 
-    public Student(String dni, String surname, String name, String curso) {
-        super(dni, surname, name);
-        this.curso = curso;
-    }
+
 }
