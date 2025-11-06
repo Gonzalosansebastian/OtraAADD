@@ -1,16 +1,16 @@
-CREATE TABLE alumno
+CREATE TABLE IF NOT EXISTS alumno
 (
     id_alumno SERIAL PRIMARY KEY,
     nombre    VARCHAR(100)        NOT NULL,
     email     VARCHAR(100) UNIQUE NOT NULL
 );
-CREATE TABLE modulo
+CREATE TABLE IF NOT EXISTS modulo
 (
     id_modulo SERIAL PRIMARY KEY,
     nombre    VARCHAR(100) NOT NULL,
     horas     INT CHECK (horas > 0)
 );
-CREATE TABLE matricula
+CREATE TABLE IF NOT EXISTS matricula
 (
     id_alumno INT NOT NULL REFERENCES alumno (id_alumno) ON DELETE CASCADE,
     id_modulo INT NOT NULL REFERENCES modulo (id_modulo) ON DELETE CASCADE,
