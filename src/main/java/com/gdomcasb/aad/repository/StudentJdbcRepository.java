@@ -123,8 +123,8 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
     private Student mapRow(ResultSet rs) throws SQLException {
         Student s = new Student();
         s.setDni(rs.getInt("id"));
-        s.setName(rs.getString("first_name"));
-        s.setEmail(rs.getString("last_name"));
+        s.setName(rs.getString("name"));
+        s.setEmail(rs.getString("email"));
 // NUMERIC maps fine to BigDecimal; if you use Double in the model, adjust accordingly:
 // For example, rs.getBigDecimal("average_grade") != null ?
         return s;

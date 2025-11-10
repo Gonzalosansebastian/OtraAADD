@@ -23,6 +23,7 @@ public class AadApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        
         Student vito = new Student(1, "John", "john@gmail.com");
 
         Student create = studentService.createStudent(vito);
