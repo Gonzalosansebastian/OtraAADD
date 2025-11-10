@@ -11,6 +11,8 @@ import lombok.ToString;
 @ToString
 
 public class Module {
-    private String code;
-    private String name;
+    int id;
+    String code;
+    String name;
+    int hours;
 }

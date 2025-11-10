@@ -6,23 +6,28 @@ import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Repository
 @Slf4j
 public class StudentJdbcRepository implements CrudRepository<Student> {
 
     private static final String SQL_INSERT = """
-            INSERT INTO alumno (id_alumno, nombre, email)
-            VALUES (?, ?, ?)
+            INSERT INTO  (id_alumno, nif, nombre, email)
+            VALUES (?, ?, ?, ?)
             """;
     private static final String SQL_SELECT_BY_ID = """
-            SELECT id_alumno, nombre, email
+            SELECT id_alumno, nif,  nombre, email
             FROM alumno
             WHERE id_alumno = ?
             """;
+    private static final String SQL_FIND_ALL = """
+            SELECT * FROM ALUMNO
+            """;
     private static final String SQL_UPDATE = """
             UPDATE alumno
-            SET id_alumno = ?, nombre = ?, email = ?
+            SET id_alumno = ?, nif = ?, nombre = ?, email = ?
             WHERE id_alumno = ?
             """;
     private static final String SQL_DELETE = """
@@ -36,27 +41,48 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
     }
 
     @Override
-    public Student create(Student entity) {
+    public Student insert(Student entity) {
         if (entity == null) throw new IllegalArgumentException("Student cannot be null");
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_INSERT,
+             PreparedStatement ps = conn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
 
-                     Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, entity.getDni());
-            ps.setString(2, entity.getName());
-            ps.setString(3, entity.getEmail());
+            ps.setInt(1, entity.getId());
+            ps.setString(2, entity.getNif());
+            ps.setString(3, entity.getName());
+            ps.setString(4, entity.getEmail());
             ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                if (keys.next()) {
-                    entity.setDni((keys.getInt(1)));
-                }
+            ResultSet keys = ps.getGeneratedKeys();
+            if (keys.next()) {
+                entity.setId((keys.getInt(1)));
             }
-            log.info("create OK: {} ", entity.getDni() + ", " + entity.getName() + ", " + entity.getEmail());
+
+            log.info("create OK: {} ", entity.getId() + ", " + entity.getName() + ", " + entity.getEmail());
             return entity;
         } catch (SQLException e) {
-            throw new RuntimeException("Error creating Student", e);
+            log.error("Error creating stundent {}", e.getMessage());
+            throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public List<Student> findAll() {
+        List<Student> students = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL)) {
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Student student = new Student(rs.getInt(1), rs.getString(2), rs);
+
+
+            }
+
+            return null;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
 
     @Override
     public Student read(Student entity) {

@@ -23,10 +23,12 @@ public class AadApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        
-        Student vito = new Student(1, "John", "john@gmail.com");
+
+        Student vito = new Student(2, "pepe", "pepe@gmail.com");
+
 
         Student create = studentService.createStudent(vito);
+
         if (create != null) {
             log.info("Create: {}", create);
         } else {

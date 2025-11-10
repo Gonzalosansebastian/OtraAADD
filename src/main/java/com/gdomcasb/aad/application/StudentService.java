@@ -32,4 +32,17 @@ public class StudentService implements CustomService<Student> {
         }
         return null;
     }
+
+    public Student updateStudent(final Student student) {
+        if (validate(student)) {
+            return studentRepository.update(student);
+        }
+        return null;
+    }
+
+    public void deleteStudent(final Student student) {
+        if (validate(student)) {
+            studentRepository.delete(student);
+        }
+    }
 }

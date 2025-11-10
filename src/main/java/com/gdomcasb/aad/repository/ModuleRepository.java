@@ -13,7 +13,7 @@ public class ModuleRepository implements CrudRepository<Module> {
      * @return
      */
     @Override
-    public Module create(Module entity) {
+    public Module insert(Module entity) {
         log.info("create: {}", entity.toString());
         return entity;
     }
