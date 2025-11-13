@@ -7,9 +7,10 @@ public interface CrudRepository<T> {
 
     T insert(T entity);
 
-    T read(T entity);
 
     List<T> findAll();
+
+    T findById(int id);
 
     T update(T entity);
 

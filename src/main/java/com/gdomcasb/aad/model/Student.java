@@ -12,6 +12,7 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 
+
 public class Student {
     int id;
     String nif;

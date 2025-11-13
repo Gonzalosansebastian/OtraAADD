@@ -1,5 +1,6 @@
 package com.gdomcasb.aad.repository;
 
+import com.gdomcasb.aad.model.Module;
 import com.gdomcasb.aad.model.Student;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -40,24 +41,28 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
         this.dataSource = dataSource;
     }
 
+    /**
+     * @param s
+     * @return
+     */
     @Override
-    public Student insert(Student entity) {
-        if (entity == null) throw new IllegalArgumentException("Student cannot be null");
+    public Student insert(Student s) {
+        if (s == null) throw new IllegalArgumentException("Student cannot be null");
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setInt(1, entity.getId());
-            ps.setString(2, entity.getNif());
-            ps.setString(3, entity.getName());
-            ps.setString(4, entity.getEmail());
+            ps.setInt(1, s.getId());
+            ps.setString(2, s.getNif());
+            ps.setString(3, s.getName());
+            ps.setString(4, s.getEmail());
             ps.executeUpdate();
             ResultSet keys = ps.getGeneratedKeys();
             if (keys.next()) {
-                entity.setId((keys.getInt(1)));
+                s.setId((keys.getInt(1)));
             }
 
-            log.info("create OK: {} ", entity.getId() + ", " + entity.getName() + ", " + entity.getEmail());
-            return entity;
+            log.info("create OK: {} ", s.getId() + ", " + s.getName() + ", " + s.getEmail());
+            return s;
         } catch (SQLException e) {
             log.error("Error creating stundent {}", e.getMessage());
             throw new RuntimeException(e);
@@ -71,86 +76,130 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
              PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL)) {
             ResultSet rs = ps.executeQuery();
 
+
             while (rs.next()) {
-                Student student = new Student(rs.getInt(1), rs.getString(2), rs);
+                Student s = new Student();
+                s.setId(rs.getInt("id_alumno"));
+                s.setNif(rs.getString("nif"));
+                s.setName(rs.getString("nombre"));
+                s.setEmail(rs.getString("email"));
 
-
+                // Obtener lista de módulos
+                List<Module> modules = new ArrayList<>();
+                try (PreparedStatement ps2 = conn.prepareStatement(
+                        "SELECT id_modulo, nombre FROM modulo WHERE id_alumno = ?")) {
+                    ps2.setInt(1, s.getId());
+                    try (ResultSet rs2 = ps2.executeQuery()) {
+                        while (rs2.next()) {
+                            Module m = new Module();
+                            m.setId(rs2.getInt("id_modulo"));
+                            m.setName(rs2.getString("nombre"));
+                            modules.add(m);
+                        }
+                    }
+                }
+                s.setModules(modules);
+                students.add(s);
             }
 
-            return null;
         } catch (SQLException e) {
-            return null;
+            throw new RuntimeException("Error reading all Students", e);
         }
+
+        return students;
     }
 
 
     @Override
-    public Student read(Student entity) {
-        if (entity == null || entity.getDni() > 0) {
-            throw new IllegalArgumentException("read requires a Student with non-null id");
-        }
+    public Student findById(int id) {
+
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_SELECT_BY_ID)) {
-            ps.setInt(1, (entity.getDni()));
+
+            ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    Student found = mapRow(rs);
-                    log.info("read OK: {}", found);
-                    return found;
+                    return mapRow(rs, conn);
                 } else {
-                    log.info("read: no student found with id={}", entity.getDni());
+                    log.info("read: no student found with id={}", id);
                     return null;
                 }
             }
+
         } catch (SQLException e) {
-            throw new RuntimeException("Error reading Student id=" + entity.getDni(), e);
+            throw new RuntimeException("Error reading Student id=" + id, e);
         }
     }
 
+    /**
+     * @param s
+     * @return
+     */
     @Override
-    public Student update(Student entity) {
-        if (entity == null || entity.getDni() > 0) {
+    public Student update(Student s) {
+        if (s == null || s.getId() > 0) {
             throw new IllegalArgumentException("update requires a Student with non-null id");
         }
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_UPDATE)) {
 
-            ps.setInt(1, entity.getDni());
-            ps.setString(2, entity.getName());
-            ps.setString(3, entity.getEmail());
+            ps.setInt(1, s.getId());
+            ps.setString(2, s.getName());
+            ps.setString(3, s.getEmail());
             int updated = ps.executeUpdate();
             if (updated == 0) {
-                throw new RuntimeException("Student not found for update: id=" + entity.getDni());
+                throw new RuntimeException("Student not found for update: id=" + s.getId());
             }
-            log.info("update OK: {}", entity);
-            return entity;
+            log.info("update OK: {}", s);
+            return s;
         } catch (SQLException e) {
-            throw new RuntimeException("Error updating Student id=" + entity.getDni(), e);
+            throw new RuntimeException("Error updating Student id=" + s.getId(), e);
         }
     }
 
+    /**
+     * @param s
+     * @return
+     */
     @Override
-    public boolean delete(Student entity) {
-        if (entity == null || entity.getDni() > 0) {
+    public boolean delete(Student s) {
+        if (s == null || s.getId() > 0) {
             throw new IllegalArgumentException("delete requires a Student with non-null id");
         }
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
-            ps.setInt(1, (entity.getDni()));
+            ps.setInt(1, (s.getId()));
             int deleted = ps.executeUpdate();
             boolean ok = deleted > 0;
-            log.info("delete {} for id={}", ok ? "OK" : "NOOP", entity.getDni());
+            log.info("delete {} for id={}", ok ? "OK" : "NOOP", s.getId());
             return ok;
         } catch (SQLException e) {
-            throw new RuntimeException("Error deleting Student id=" + entity.getDni(), e);
+            throw new RuntimeException("Error deleting Student id=" + s.getId(), e);
         }
     }
 
-    private Student mapRow(ResultSet rs) throws SQLException {
+    private Student mapRow(ResultSet rs, Connection conn) throws SQLException {
         Student s = new Student();
-        s.setDni(rs.getInt("id"));
+        s.setId(rs.getInt("id"));
         s.setName(rs.getString("name"));
         s.setEmail(rs.getString("email"));
+        s.setCourse(rs.getString("course"));
+
+
+        List<Module> modules = new ArrayList<>();
+        try (PreparedStatement ps2 = conn.prepareStatement(
+                "SELECT id_modulo, nombre FROM modulo WHERE id_alumno = ?")) {
+            ps2.setInt(1, s.getId());
+            try (ResultSet rs2 = ps2.executeQuery()) {
+                while (rs2.next()) {
+                    Module m = new Module();
+                    m.setId(rs2.getInt("id_modulo"));
+                    m.setName(rs2.getString("nombre"));
+                    modules.add(m);
+                }
+            }
+        }
+        s.setModules(modules);
 // NUMERIC maps fine to BigDecimal; if you use Double in the model, adjust accordingly:
 // For example, rs.getBigDecimal("average_grade") != null ?
         return s;
