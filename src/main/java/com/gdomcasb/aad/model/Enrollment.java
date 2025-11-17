@@ -13,8 +13,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @ToString
 public class Enrollment {
-    int id;
-    int studentId;
-    int moduleId;
+    Integer id;
+    Integer studentId;
+    Integer moduleId;
     LocalDate date;
 }

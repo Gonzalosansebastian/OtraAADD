@@ -27,6 +27,39 @@ public class PostgresqlDriver {
 
     @Value("classpath:sql/*.sql")
     private Resource[] scripts;
+    private Connection conn;
+
+    public void beginTransaction() {
+        try {
+            conn = DriverManager.getConnection(url, username, password);
+            conn.setAutoCommit(false);
+        } catch (SQLException e) {
+            throw new RuntimeException("Cannont begin transition", e);
+        }
+    }
+
+    public void commit() {
+        try {
+            if (conn != null) {
+                conn.commit();
+                conn.close();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Cannont commit transition", e);
+        }
+    }
+
+    public void rollback() {
+        try {
+            if (conn != null) {
+                conn.rollback();
+                conn.close();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Cannot rollback transaction", e);
+        }
+    }
+
 
     @PostConstruct
     public void init() {
@@ -46,10 +79,11 @@ public class PostgresqlDriver {
             stmt.execute(sql);
             log.info("Executed script: {}", resource.getFilename());
         } catch (Exception e) {
-            log.error("⚠️ Error executing script {}: {}",
+            log.error("Error executing script {}: {}",
                     resource.getFilename(), e.getMessage());
         }
     }
+
 
     /**
      * Obtiene una nueva conexión JDBC usando DriverManager.

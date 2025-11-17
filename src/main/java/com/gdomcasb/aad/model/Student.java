@@ -14,14 +14,14 @@ import java.util.List;
 
 
 public class Student {
-    int id;
+    Integer id;
     String nif;
     String name;
     String email;
     String course;
     List<Module> modules;
 
-    public Student(int id, String nif, String name, String email, String course, List<Module> modules) {
+    public Student(Integer id, String nif, String name, String email, String course, List<Module> modules) {
         this.id = id;
         this.nif = nif;
         this.name = name;

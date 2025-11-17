@@ -1,13 +1,16 @@
 package com.gdomcasb.aad;
 
-import com.gdomcasb.aad.application.StudentService;
+import com.gdomcasb.aad.application.StudentManagementService;
+import com.gdomcasb.aad.model.Module;
 import com.gdomcasb.aad.model.Student;
-import com.gdomcasb.aad.util.Constant;
+import com.gdomcasb.aad.repository.StudentJdbcRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import java.util.List;
 
 
 @SpringBootApplication
@@ -15,7 +18,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @RequiredArgsConstructor
 public class AadApplication implements CommandLineRunner {
 
-    private final StudentService studentService;
+    private final StudentManagementService studentService;
+    private final StudentJdbcRepository studentJdbcRepository;
 
     public static void main(String[] args) {
         SpringApplication.run(AadApplication.class, args);
@@ -23,16 +27,16 @@ public class AadApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-
-        Student vito = new Student(2, "pepe", "pepe@gmail.com");
-
-
-        Student create = studentService.createStudent(vito);
-
-        if (create != null) {
-            log.info("Create: {}", create);
-        } else {
-            log.error(Constant.STUDENT_NOT_FOUND);
-        }
+        // Código proporcionado por la instrucción
+        Student miriam = new Student(null, "66280457T", "Miriam",
+                "miriam@g.educaand.es", "DAW", List.of());
+        Module programacion = new Module(null, "0485", "Programación",
+                250);
+        miriam = studentService.createStudent(miriam);
+        programacion =
+                studentService.createModule(programacion);
+        studentService.enrollStudentInModule(miriam.getId(),
+                programacion.getId());
+        studentJdbcRepository.delete(miriam.getId());
     }
 }

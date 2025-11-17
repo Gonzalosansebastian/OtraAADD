@@ -157,24 +157,18 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
         }
     }
 
-    /**
-     * @param s
-     * @return
-     */
+
     @Override
-    public boolean delete(Student s) {
-        if (s == null || s.getId() > 0) {
-            throw new IllegalArgumentException("delete requires a Student with non-null id");
-        }
+    public boolean delete(int id) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
-            ps.setInt(1, (s.getId()));
+            ps.setInt(1, id);
             int deleted = ps.executeUpdate();
             boolean ok = deleted > 0;
-            log.info("delete {} for id={}", ok ? "OK" : "NOOP", s.getId());
+            log.info("delete {} for id={}", ok ? "OK" : "NOOP", id);
             return ok;
         } catch (SQLException e) {
-            throw new RuntimeException("Error deleting Student id=" + s.getId(), e);
+            throw new RuntimeException("Error deleting Student id=" + id, e);
         }
     }
 

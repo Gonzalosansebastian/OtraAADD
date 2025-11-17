@@ -14,6 +14,6 @@ public interface CrudRepository<T> {
 
     T update(T entity);
 
-    boolean delete(T entity);
+    boolean delete(int id);
 
 }

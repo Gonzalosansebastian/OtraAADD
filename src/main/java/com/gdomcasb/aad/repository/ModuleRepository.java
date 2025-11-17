@@ -155,23 +155,23 @@ public class ModuleRepository implements CrudRepository<Module> {
     }
 
     @Override
-    public boolean delete(Module m) {
-        if (m == null || m.getId() <= 0) {
-            throw new IllegalArgumentException("delete requires a Module with valid id");
+    public boolean delete(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("delete requires a valid module id");
         }
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
 
-            ps.setInt(1, m.getId());
+            ps.setInt(1, id);
             int deleted = ps.executeUpdate();
 
             boolean ok = deleted > 0;
-            log.info("delete {} for id={}", ok ? "OK" : "NOOP", m.getId());
+            log.info("delete {} for id={}", ok ? "OK" : "NOOP", id);
             return ok;
 
         } catch (SQLException e) {
-            throw new RuntimeException("Error deleting Module id=" + m.getId(), e);
+            throw new RuntimeException("Error deleting Module id=" + id, e);
         }
     }
 }
