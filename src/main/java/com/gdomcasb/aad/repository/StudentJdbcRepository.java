@@ -15,17 +15,17 @@ import java.util.List;
 public class StudentJdbcRepository implements CrudRepository<Student> {
 
     private static final String SQL_INSERT = """
-            INSERT INTO  (id_alumno, nif, nombre, email)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO alumno (nif, nombre, email)
+            VALUES (?, ?, ?)
             """;
     private static final String SQL_SELECT_BY_ID = """
             SELECT id_alumno, nif,  nombre, email
             FROM alumno
             WHERE id_alumno = ?
             """;
-    private static final String SQL_FIND_ALL = """
-            SELECT * FROM ALUMNO
-            """;
+    private static final String SQL_FIND_ALL =
+            "SELECT id_alumno, nif, nombre, email FROM alumno";
+
     private static final String SQL_UPDATE = """
             UPDATE alumno
             SET id_alumno = ?, nif = ?, nombre = ?, email = ?
@@ -51,31 +51,33 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setInt(1, s.getId());
-            ps.setString(2, s.getNif());
-            ps.setString(3, s.getName());
-            ps.setString(4, s.getEmail());
+            ps.setString(1, s.getNif());
+            ps.setString(2, s.getName());
+            ps.setString(3, s.getEmail());
             ps.executeUpdate();
-            ResultSet keys = ps.getGeneratedKeys();
-            if (keys.next()) {
-                s.setId((keys.getInt(1)));
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    s.setId(keys.getInt(1));
+                }
             }
 
             log.info("create OK: {} ", s.getId() + ", " + s.getName() + ", " + s.getEmail());
             return s;
+
         } catch (SQLException e) {
-            log.error("Error creating stundent {}", e.getMessage());
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error creating student", e);
         }
     }
+
 
     @Override
     public List<Student> findAll() {
         List<Student> students = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL)) {
-            ResultSet rs = ps.executeQuery();
 
+            ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
                 Student s = new Student();
@@ -84,10 +86,14 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
                 s.setName(rs.getString("nombre"));
                 s.setEmail(rs.getString("email"));
 
-                // Obtener lista de módulos
+                // Obtener lista de módulos usando la tabla matricula
                 List<Module> modules = new ArrayList<>();
                 try (PreparedStatement ps2 = conn.prepareStatement(
-                        "SELECT id_modulo, nombre FROM modulo WHERE id_alumno = ?")) {
+                        "SELECT m.id_modulo, m.nombre " +
+                                "FROM matricula mt " +
+                                "JOIN modulo m ON mt.id_modulo = m.id_modulo " +
+                                "WHERE mt.id_alumno = ?")) {
+
                     ps2.setInt(1, s.getId());
                     try (ResultSet rs2 = ps2.executeQuery()) {
                         while (rs2.next()) {
@@ -98,6 +104,7 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
                         }
                     }
                 }
+
                 s.setModules(modules);
                 students.add(s);
             }
@@ -174,15 +181,18 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
 
     private Student mapRow(ResultSet rs, Connection conn) throws SQLException {
         Student s = new Student();
-        s.setId(rs.getInt("id"));
-        s.setName(rs.getString("name"));
+        s.setId(rs.getInt("id_alumno"));
+        s.setNif(rs.getString("nif"));
+        s.setName(rs.getString("nombre"));
         s.setEmail(rs.getString("email"));
-        s.setCourse(rs.getString("course"));
 
 
         List<Module> modules = new ArrayList<>();
         try (PreparedStatement ps2 = conn.prepareStatement(
-                "SELECT id_modulo, nombre FROM modulo WHERE id_alumno = ?")) {
+                "SELECT m.id_modulo, m.nombre " +
+                        "FROM matricula mt JOIN modulo m ON mt.id_modulo = m.id_modulo " +
+                        "WHERE mt.id_alumno = ?")) {
+
             ps2.setInt(1, s.getId());
             try (ResultSet rs2 = ps2.executeQuery()) {
                 while (rs2.next()) {
@@ -193,9 +203,8 @@ public class StudentJdbcRepository implements CrudRepository<Student> {
                 }
             }
         }
+
         s.setModules(modules);
-// NUMERIC maps fine to BigDecimal; if you use Double in the model, adjust accordingly:
-// For example, rs.getBigDecimal("average_grade") != null ?
         return s;
     }
 }
