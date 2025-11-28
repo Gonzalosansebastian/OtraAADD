@@ -1,6 +1,5 @@
 package com.gdomcasb.aad.application;
 
-import com.gdomcasb.aad.config.PostgresqlDriver;
 import com.gdomcasb.aad.model.Enrollment;
 import com.gdomcasb.aad.model.Module;
 import com.gdomcasb.aad.model.Student;
@@ -9,6 +8,7 @@ import com.gdomcasb.aad.repository.ModuleRepository;
 import com.gdomcasb.aad.repository.StudentJdbcRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
@@ -19,7 +19,6 @@ public class StudentManagementService {
     private final StudentJdbcRepository studentRepository;
     private final ModuleRepository moduleRepository;
     private final EnrollmentRepository enrollmentRepository;
-    private final PostgresqlDriver postgresqlDriver;
 
 //    public StudentService(StudentRepository studentRepository) {
 //        this.studentRepository = studentRepository;
@@ -73,11 +72,9 @@ public class StudentManagementService {
         // No existe, insertar y devolver
         return moduleRepository.insert(module);
     }
-
+    @Transactional
     public Enrollment enrollStudentInModule(Integer studentId, Integer moduleId) {
-        try {
             // Inicia transacción
-            postgresqlDriver.beginTransaction();
 
             // ️Recupera y valida existencia
             Student student = studentRepository.findById(studentId);
@@ -95,15 +92,10 @@ public class StudentManagementService {
             enrollmentRepository.createEnrollment(enrollment, java.util.List.of(module));
 
             //Commit
-            postgresqlDriver.commit();
 
             return enrollment;
 
-        } catch (Exception e) {
-            // rollback en caso de error
-            postgresqlDriver.rollback();
-            throw new RuntimeException("Error enrolling student in module", e);
-        }
+
     }
 
 }

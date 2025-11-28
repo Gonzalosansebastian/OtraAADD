@@ -3,6 +3,9 @@ package com.gdomcasb.aad.repository;
 
 import com.gdomcasb.aad.model.Module;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
@@ -41,137 +44,80 @@ public class ModuleRepository implements CrudRepository<Module> {
             WHERE id_modulo = ?
             """;
 
-    private final DataSource dataSource;
+    private final JdbcTemplate jdbcTemplate;
 
-    public ModuleRepository(DataSource dataSource) {
-        this.dataSource = dataSource;
+    public ModuleRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
-    /**
-     * @param m
-     * @return
-     */
     @Override
     public Module insert(Module m) {
         if (m == null) throw new IllegalArgumentException("Module cannot be null");
 
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+        KeyHolder keyHolder = new GeneratedKeyHolder();
 
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(SQL_INSERT, new String[]{"id_modulo"});
             ps.setString(1, m.getCode());
             ps.setString(2, m.getName());
             ps.setInt(3, m.getHours());
-            ps.executeUpdate();
+            return ps;
+        }, keyHolder);
 
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                if (keys.next()) {
-                    m.setId(keys.getInt(1));
-                }
-            }
-
-            log.info("create OK: {}", m);
-            return m;
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error creating Module", e);
+        if (keyHolder.getKey() != null) {
+            m.setId(keyHolder.getKey().intValue());
         }
+
+        log.info("Module created: ID {}", m.getId());
+        return m;
     }
+
 
     @Override
     public List<Module> findAll() {
-        List<Module> modules = new ArrayList<>();
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_FIND_ALL);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                Module m = new Module();
-                m.setId(rs.getInt("id_modulo"));
-                m.setCode(rs.getString("codigo"));
-                m.setName(rs.getString("nombre"));
-                m.setHours(rs.getInt("horas"));
-                modules.add(m);
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error reading all Modules", e);
-        }
-
-        return modules;
+        return jdbcTemplate.query(SQL_FIND_ALL, (rs, rowNum) -> mapModule(rs));
     }
+
 
     @Override
     public Module findById(int id) {
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_SELECT_BY_ID)) {
-
-            ps.setInt(1, id);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Module m = new Module();
-                    m.setId(rs.getInt("id_modulo"));
-                    m.setCode(rs.getString("codigo"));
-                    m.setName(rs.getString("nombre"));
-                    m.setHours(rs.getInt("horas"));
-                    return m;
-                } else {
-                    log.info("Module not found with id={}", id);
-                    return null;
-                }
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error reading Module id=" + id, e);
+        List<Module> result = jdbcTemplate.query(SQL_SELECT_BY_ID, (rs, rowNum) -> mapModule(rs), id);
+        if (result.isEmpty()) {
+            log.info("Module not found with id={}", id);
+            return null;
         }
+        return result.get(0);
     }
+
 
     @Override
     public Module update(Module m) {
-        if (m == null || m.getId() <= 0) {
-            throw new IllegalArgumentException("update requires a Module with valid id");
-        }
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_UPDATE)) {
-
+        jdbcTemplate.update(SQL_UPDATE, ps -> {
             ps.setString(1, m.getCode());
             ps.setString(2, m.getName());
             ps.setInt(3, m.getHours());
             ps.setInt(4, m.getId());
-
-            int updated = ps.executeUpdate();
-            if (updated == 0) {
-                throw new RuntimeException("Module not found for update: id=" + m.getId());
-            }
-
-            log.info("update OK: {}", m);
-            return m;
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating Module id=" + m.getId(), e);
-        }
+        });
+        log.info("update OK: {}", m);
+        return m;
     }
+
 
     @Override
     public boolean delete(int id) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("delete requires a valid module id");
-        }
+        int deleted = jdbcTemplate.update(SQL_DELETE, id);
+        boolean ok = deleted > 0;
+        log.info("delete {} for id={}", ok ? "OK" : "NOOP", id);
+        return ok;
+    }
 
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
 
-            ps.setInt(1, id);
-            int deleted = ps.executeUpdate();
-
-            boolean ok = deleted > 0;
-            log.info("delete {} for id={}", ok ? "OK" : "NOOP", id);
-            return ok;
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting Module id=" + id, e);
-        }
+    private Module mapModule(ResultSet rs) throws SQLException {
+        Module m = new Module();
+        m.setId(rs.getInt("id_modulo"));
+        m.setCode(rs.getString("codigo"));
+        m.setName(rs.getString("nombre"));
+        m.setHours(rs.getInt("horas"));
+        return m;
     }
 }

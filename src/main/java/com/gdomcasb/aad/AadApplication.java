@@ -30,7 +30,7 @@ public class AadApplication implements CommandLineRunner {
         // Código proporcionado por la instrucción
         Student miriam = new Student(null, "66280457T", "Miriam",
                 "miriam@g.educaand.es", "DAW", List.of());
-        Module programacion = new Module(null, "0485", "Programación",
+        Module programacion = new Module(null, "0478", "Programacion",
                 250);
         miriam = studentService.createStudent(miriam);
         programacion =
