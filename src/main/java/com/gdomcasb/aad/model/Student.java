@@ -1,34 +1,37 @@
 package com.gdomcasb.aad.model;
 
 
+import jakarta.persistence.*;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
 @Data
-@ToString
-@NoArgsConstructor
-
+@Entity
+@Table(name = "students")
 
 public class Student {
-    Integer id;
-    String nif;
-    String name;
-    String email;
-    String course;
-    List<Module> modules;
 
-    public Student(Integer id, String nif, String name, String email, String course, List<Module> modules) {
-        this.id = id;
-        this.nif = nif;
-        this.name = name;
-        this.email = email;
-        this.course = course;
-        this.modules = modules;
-    }
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long studentId;
+    @Column(unique = true)
+    private String nif;
+
+    private String name;
+    private String email;
+    private String course;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "profile_id", referencedColumnName = "profileId")
+    private Profile profile;
+
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)
+    @ToString.Exclude
+    private List<Enrollment> enrollments = new ArrayList<>();
 
 
 }
