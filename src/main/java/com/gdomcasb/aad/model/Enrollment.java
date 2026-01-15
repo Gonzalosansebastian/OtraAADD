@@ -13,21 +13,19 @@ import java.time.LocalDate;
 public class Enrollment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long enrollmentId;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @NotNull(message = "Student cannot be null")
-    @JoinColumn(name = "student_id", referencedColumnName = "studentId")
+    @JoinColumn(name = "student_id", referencedColumnName = "id")
     private Student student;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @NotNull(message = "Module cannot be null")
-    @JoinColumn(name = "module_id", referencedColumnName = "moduleId")
+    @JoinColumn(name = "module_id", referencedColumnName = "id")
     private Module module;
-
-    private LocalDate date;
 
     private LocalDate enrollmentDate;
 
-    private Integer finalGrade;
+    private Double finalGrade;
 }

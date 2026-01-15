@@ -17,7 +17,7 @@ public class Student {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long studentId;
+    private Long id;
     @Column(unique = true)
     private String nif;
 
@@ -26,7 +26,7 @@ public class Student {
     private String course;
 
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "profile_id", referencedColumnName = "profileId")
+    @JoinColumn(name = "profile_id", referencedColumnName = "id")
     private Profile profile;
 
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL)

@@ -5,7 +5,7 @@ import com.gdomcasb.aad.model.Module;
 import com.gdomcasb.aad.model.Profile;
 import com.gdomcasb.aad.model.Student;
 import com.gdomcasb.aad.repository.StudentRepository;
-import com.gdomcasb.aad.service.managementService;
+import com.gdomcasb.aad.service.ManagementService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AadApplication implements CommandLineRunner {
 
-    private final managementService managementService;
+    private final ManagementService managementService;
     private final StudentRepository studentRepository;
 
     public static void main(String[] args) {
@@ -47,16 +47,16 @@ public class AadApplication implements CommandLineRunner {
         log.info("Alumno creado: {}", miriam);
         programacion = managementService.createModule(programacion);
         log.info("Módulo creado: {}", programacion);
-        Enrollment enrollment = managementService.enrollStudentInModule(miriam.getStudentId(),
-                programacion.getModuleId());
+        Enrollment enrollment = managementService.enrollStudentInModule(miriam.getId(),
+                programacion.getId());
         log.info("Matrícula realizada: {}", enrollment);
-        int countEnrollments = managementService.countEnrollments(miriam.getStudentId());
+        int countEnrollments = managementService.countEnrollments(miriam.getId());
         log.info("{} módulos matriculados para el alumno {}", countEnrollments, miriam.getName());
         miriam = studentRepository.findByNif(miriam.getNif()).orElseThrow(() -> new
                 RuntimeException("Alumno no encontrado"));
         log.info("Alumno recuperado: {}", miriam);
-// studentRepository.delete(miriam);
-// log.info("Alumno {} eliminado", miriam.getName());
-// throw new RuntimeException("Forzando rollback de la transacción");
+studentRepository.delete(miriam);
+log.info("Alumno {} eliminado", miriam.getName());
+throw new RuntimeException("Forzando rollback de la transacción");
     }
 }

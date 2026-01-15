@@ -10,7 +10,7 @@ public class Profile {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long profileId;
+    private Long id;
 
     private String address;
 
