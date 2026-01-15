@@ -4,12 +4,6 @@ spring:
     username: user
     password: pass
     driver-class-name: org.postgresql.Driver
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:sql/schema.sql
-      platform: postgresql
-      continue-on-error: false
 
   jpa:
     hibernate:
