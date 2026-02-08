@@ -55,8 +55,8 @@ public class AadApplication implements CommandLineRunner {
         miriam = studentRepository.findByNif(miriam.getNif()).orElseThrow(() -> new
                 RuntimeException("Alumno no encontrado"));
         log.info("Alumno recuperado: {}", miriam);
-studentRepository.delete(miriam);
-log.info("Alumno {} eliminado", miriam.getName());
-throw new RuntimeException("Forzando rollback de la transacción");
+//studentRepository.delete(miriam);
+//log.info("Alumno {} eliminado", miriam.getName());
+//throw new RuntimeException("Forzando rollback de la transacción");
     }
 }

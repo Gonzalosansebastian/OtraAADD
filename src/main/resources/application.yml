@@ -8,6 +8,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+    ##ddl-auto:update para crearla sin que se borren los datos
     show-sql: true
     properties:
       hibernate:

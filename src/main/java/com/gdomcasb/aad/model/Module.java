@@ -20,4 +20,3 @@ public class Module {
     @OneToMany(mappedBy = "module", cascade = CascadeType.ALL)
     private List<Enrollment> enrollments = new ArrayList<>();
 }
-

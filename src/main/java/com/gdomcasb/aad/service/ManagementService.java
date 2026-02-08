@@ -22,9 +22,13 @@ public class ManagementService {
     private final ModuleRepository moduleRepository;
 
     @Transactional
-    public Student createStudent(Student miriam) {
-        log.info("Created student with NIF {}", miriam.getNif());
-        return studentRepository.save(miriam);
+    public Student createStudent(Student student) {
+        log.info("START createStudent | NIF={}", student.getNif());
+
+        Student savedStudent = studentRepository.save(student);
+
+        log.info("END createStudent | id={}", savedStudent.getId());
+        return savedStudent;
     }
 
     @Transactional
@@ -36,24 +40,42 @@ public class ManagementService {
 
     @Transactional
     public int countEnrollments(Long studentId) {
-        return (int) enrollmentRepository.countByStudentId(studentId);
+        log.info("START countEnrollments | studentId={}", studentId);
+        int count = (int) enrollmentRepository.countByStudentId(studentId);
+        log.info("END countEnrollments | studentId={} | total={}", studentId, count);
+        return count;
     }
 
     @Transactional
     public Enrollment enrollStudentInModule(Long studentId, Long moduleId) {
 
         Student student = studentRepository.findById(studentId)
-                .orElseThrow(() -> new RuntimeException("Student not found:"));
+                .orElseThrow(() -> {
+                    log.error("Student NOT FOUND | studentId={}", studentId);
+                    return new RuntimeException("Student not found: " + studentId);
+                });
 
         Module module = moduleRepository.findById(moduleId)
-                .orElseThrow(() -> new RuntimeException("Module not found:"));
+                .orElseThrow(() -> {
+                    log.error("Module NOT FOUND | moduleId={}", moduleId);
+                    return new RuntimeException("Module not found: " + moduleId);
+                });
 
         Enrollment enrollment = new Enrollment();
         enrollment.setStudent(student);
         enrollment.setModule(module);
         enrollment.setEnrollmentDate(LocalDate.now());
 
-        return enrollmentRepository.save(enrollment);
+        Enrollment savedEnrollment = enrollmentRepository.save(enrollment);
+
+        log.info(
+                "END enrollStudentInModule | enrollmentId={} studentId={} moduleId={}",
+                savedEnrollment.getId(),
+                studentId,
+                moduleId
+        );
+
+        return savedEnrollment;
     }
 
 }
